@@ -1,6 +1,6 @@
 ## Requirements
-flutter SDK
-dart SDK
+flutter SDK  
+dart SDK  
 Android Studio
 ## Installation
 flutter pub get
