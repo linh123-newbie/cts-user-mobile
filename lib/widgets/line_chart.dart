@@ -38,23 +38,38 @@ class ResultChartPainter extends CustomPainter {
 
   ResultChartPainter(this.points);
 
+  String formatTime(String value) {
+    final clean = value.trim();
+    if (clean.isEmpty) return "";
+
+    final parts = clean.split(" ");
+    if (parts.length < 2) return "";
+
+    final timeParts = parts.last.split(":");
+    if (timeParts.length < 2) return "";
+
+    return "${timeParts[0]}:${timeParts[1]}";
+  }
+
   String riskLabel(double score) {
-  if (score <= 34) return 'Bình thường';
-  if (score <= 54) return 'Nhẹ';
-  if (score <= 74) return 'Trung bình';
-  return 'Nặng';
-}
+    if (score <= 19) return 'Bình thường';
+    if (score <= 38) return 'Nhẹ';
+    if (score <= 57) return 'Trung bình';
+    if (score <= 76) return 'Nặng';
+    return 'Rất nặng';
+  }
 
   Color riskColor(double score) {
-  if (score <= 34) return const Color(0xFF26A69A);
-  if (score <= 54) return const Color(0xFF35C96E);
-  if (score <= 74) return const Color(0xFFFFA000);
-  return const Color(0xFFE53935);
-}
+    if (score <= 19) return const Color(0xFF35C96E);
+    if (score <= 38) return const Color(0xFFFFC107);
+    if (score <= 57) return const Color(0xFFFF9800);
+    if (score <= 76) return const Color(0xFFE53935);
+    return const Color(0xFF795548);
+  }
 
   String formatDate(String date) {
-  return date.replaceAll('-', '/');
-}
+    return date.replaceAll('-', '/');
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -129,7 +144,7 @@ class ResultChartPainter extends CustomPainter {
     // Vẽ line, màu theo điểm kế tiếp
     for (int i = 0; i < offsets.length - 1; i++) {
       final linePaint = Paint()
-        ..color = riskColor(points[i + 1].score)
+        ..color = const Color(0xFF35C96E)
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round;
 
@@ -154,7 +169,7 @@ class ResultChartPainter extends CustomPainter {
       drawCenteredText(
         canvas,
         text: riskLabel(point.score),
-        centerX: offset.dx+8,
+        centerX: offset.dx + 8,
         y: offset.dy - 20,
         maxWidth: size.width,
         color: color,
@@ -162,22 +177,22 @@ class ResultChartPainter extends CustomPainter {
         fontWeight: FontWeight.bold,
       );
 
-      drawCenteredText(
-        canvas,
-        text: 'Lần ${point.attempt}',
-        centerX: offset.dx,
-        y: topPadding + chartHeight + 8,
-        maxWidth: size.width,
-        color: const Color(0xFF5B6472),
-        fontSize: 11,
-        fontWeight: FontWeight.bold,
-      );
+      // drawCenteredText(
+      //   canvas,
+      //   text: 'Lần ${point.attempt}',
+      //   centerX: offset.dx,
+      //   y: topPadding + chartHeight + 8,
+      //   maxWidth: size.width,
+      //   color: const Color(0xFF5B6472),
+      //   fontSize: 11,
+      //   fontWeight: FontWeight.bold,
+      // );
 
       drawCenteredText(
         canvas,
         text: formatDate(point.time),
         centerX: offset.dx,
-        y: topPadding + chartHeight + 24,
+        y: topPadding + chartHeight + 7,
         maxWidth: size.width,
         color: const Color(0xFF8A94A6),
         fontSize: 11,

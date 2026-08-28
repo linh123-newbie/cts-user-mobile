@@ -1,7 +1,7 @@
 import 'package:cts_frontend_user/models/latest_assessment.dart';
 import 'package:cts_frontend_user/riverpod/result_assessment_riverpod.dart';
 import 'package:cts_frontend_user/screens/symptom_left_self_assessment_page.dart';
-import 'package:cts_frontend_user/services/google_auth_service.dart';
+import 'package:cts_frontend_user/services/session_service.dart';
 import 'package:cts_frontend_user/widgets/line_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +14,23 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage> {
+  final sessionService = SessionService();
+  int? userId;
+
+  @override
+  void initState() {
+    super.initState();
+    getUserId();
+  }
+
+  Future<void> getUserId() async {
+    final user = await sessionService.getUser();
+    if (user == null) return;
+    setState(() {
+      userId = user["id"];
+    });
+  }
+
   DateTime? parseLatestDate(String? value) {
     if (value == null || value.trim().isEmpty) return null;
 
@@ -44,24 +61,35 @@ class _HomePageState extends ConsumerState<HomePage> {
     return null;
   }
 
-  final googleAuthService = GoogleAuthService();
   @override
   Widget build(BuildContext context) {
-    final latestAsync = ref.watch(fetchResultAssessment(1));
-    final latestAssessmentsAsync = ref.watch(fetchResultAssessments(1));
+    if (userId == null) {
+      return const Scaffold(
+        backgroundColor: Color(0xFFF6F8FC),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final latestAsync = ref.watch(fetchResultAssessment(userId!));
+    final latestAssessmentsAsync = ref.watch(fetchResultAssessments(userId!));
 
     final LatestAssessment? latest = latestAsync.valueOrNull;
     final List<LatestAssessment> latestAssessments =
         latestAssessmentsAsync.valueOrNull ?? [];
 
-    final chartResults = latestAssessments.asMap().entries.map((entry) {
-      final index = entry.key + 1;
-      final item = entry.value;
+    final chartResults = latestAssessments.reversed
+        .toList()
+        .asMap()
+        .entries
+        .map((entry) {
+          final index = entry.key + 1;
+          final item = entry.value;
 
-      return {
-        index: {'time': item.time, 'score': item.score},
-      };
-    }).toList();
+          return {
+            index: {'time': item.time, 'score': item.score},
+          };
+        })
+        .toList();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F8FC),

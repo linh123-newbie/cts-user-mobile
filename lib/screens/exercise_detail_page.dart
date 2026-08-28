@@ -105,39 +105,6 @@ class _ExerciseDetailPageState extends ConsumerState<ExerciseDetailPage> {
     );
   }
 
-  // Map<String, dynamic> video = {
-  //   "id": 1,
-  //   "name": "Gập duỗi cổ tay chủ động",
-  //   "description":
-  //       "Giúp cải thiện khả năng vận động cổ tay, giảm căng cứng và hỗ trợ giảm đau bằng cách chủ động gập và duỗi cổ tay trong phạm vi thoải mái.",
-  //   "startSeconds": 90,
-  //   "endSeconds": 155,
-  //   "level": "Dễ",
-  //   "video_link": "https://youtu.be/tH0AuoLAJBg?si=y9bfPkDUthCyZzFV",
-  // };
-
-  // List<Map<String, dynamic>> videos = [
-  //   {
-  //     "id": 2,
-  //     "name": "Nghiêng cổ tay sang hai bên chủ động",
-  //     "description":
-  //         "Giúp cải thiện tầm vận động cổ tay sang phía ngón cái và ngón út, giảm căng cứng và hỗ trợ phục hồi chức năng cổ tay bằng cách chủ động nghiêng cổ tay qua lại trong phạm vi thoải mái.",
-  //     "startSeconds": 120,
-  //     "endSeconds": 160,
-  //     "level": "Dễ",
-  //     "video_link": "https://youtu.be/tH0AuoLAJBg?si=y9bfPkDUthCyZzFV",
-  //   },
-  //   {
-  //     "id": 3,
-  //     "name": "Nghiêng cổ tay sang hai bên chủ động",
-  //     "description":
-  //         "Giúp cải thiện tầm vận động cổ tay sang phía ngón cái và ngón út, giảm căng cứng và hỗ trợ phục hồi chức năng cổ tay bằng cách chủ động nghiêng cổ tay qua lại trong phạm vi thoải mái.",
-  //     "startSeconds": 120,
-  //     "endSeconds": 160,
-  //     "level": "Dễ",
-  //     "video_link": "https://youtu.be/tH0AuoLAJBg?si=y9bfPkDUthCyZzFV",
-  //   },
-  // ];
 
   int get startSeconds => widget.video.startSeconds;
   int get endSeconds => widget.video.endSeconds;

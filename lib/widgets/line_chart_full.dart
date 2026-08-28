@@ -39,9 +39,7 @@ class _ResultFullLineChartState extends State<ResultFullLineChart> {
 
   void _scrollToLatest() {
     if (_scrollController.hasClients) {
-      _scrollController.jumpTo(
-        _scrollController.position.maxScrollExtent,
-      );
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
     }
   }
 
@@ -52,62 +50,60 @@ class _ResultFullLineChartState extends State<ResultFullLineChart> {
   }
 
   @override
-Widget build(BuildContext context) {
-  final allPoints = widget.results.asMap().entries.map((entry) {
-    final index = entry.key;
-    final item = entry.value;
+  Widget build(BuildContext context) {
+    final allPoints = widget.results.asMap().entries.map((entry) {
+      final index = entry.key;
+      final item = entry.value;
 
-    return ResultPoint(
-      attempt: index + 1,
-      time: item.time,
-      score: (item.score ?? 0).toDouble(),
-      order: index,
-    );
-  }).toList();
+      return ResultPoint(
+        attempt: index + 1,
+        time: item.time,
+        score: (item.score ?? 0).toDouble(),
+        order: index,
+      );
+    }).toList();
 
-  return LayoutBuilder(
-    builder: (context, constraints) {
-      final visiblePlotWidth = constraints.maxWidth - yAxisWidth;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final visiblePlotWidth = constraints.maxWidth - yAxisWidth;
 
-      final pointGap = (visiblePlotWidth - rightPadding) / (visibleCount - 1);
+        final pointGap = (visiblePlotWidth - rightPadding) / (visibleCount - 1);
 
-      final chartWidth = allPoints.length <= visibleCount
-          ? visiblePlotWidth
-          : pointGap * (allPoints.length - 1) + rightPadding;
+        final chartWidth = allPoints.length <= visibleCount
+            ? visiblePlotWidth
+            : pointGap * (allPoints.length - 1) + rightPadding;
 
-      return Row(
-        children: [
-          SizedBox(
-            width: yAxisWidth,
-            height: constraints.maxHeight,
-            child: CustomPaint(
-              painter: ResultYAxisPainter(),
+        return Row(
+          children: [
+            SizedBox(
+              width: yAxisWidth,
+              height: constraints.maxHeight,
+              child: CustomPaint(painter: ResultYAxisPainter()),
             ),
-          ),
-          Expanded(
-            child: ClipRect(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: SizedBox(
-                  width: chartWidth,
-                  height: constraints.maxHeight,
-                  child: CustomPaint(
-                    painter: ResultChartPainter(
-                      points: allPoints,
-                      pointGap: pointGap,
+            Expanded(
+              child: ClipRect(
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  child: SizedBox(
+                    width: chartWidth,
+                    height: constraints.maxHeight,
+                    child: CustomPaint(
+                      painter: ResultChartPainter(
+                        points: allPoints,
+                        pointGap: pointGap,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
-      );
-    },
-  );
-}
+          ],
+        );
+      },
+    );
+  }
 }
 
 class ResultPoint {
@@ -189,38 +185,37 @@ class ResultChartPainter extends CustomPainter {
   final List<ResultPoint> points;
   final double pointGap;
 
-  ResultChartPainter({
-    required this.points,
-    required this.pointGap,
-  });
+  ResultChartPainter({required this.points, required this.pointGap});
 
   static const double topPadding = 28;
   static const double bottomPadding = 44;
   static const double rightPadding = 18;
 
   String riskLabel(double score) {
-  if (score <= 34) return 'Bình thường';
-  if (score <= 54) return 'Nhẹ';
-  if (score <= 74) return 'Trung bình';
-  return 'Nặng';
-}
+    if (score <= 19) return 'Bình thường';
+    if (score <= 38) return 'Nhẹ';
+    if (score <= 57) return 'Trung bình';
+    if (score <= 76) return 'Nặng';
+    return 'Rất nặng';
+  }
 
   Color riskColor(double score) {
-    if (score > 80) return const Color(0xFFFF7A00);
-    if (score >= 40) return const Color(0xFFFFC107);
-    if (score >= 25) return const Color(0xFF35C96E);
-    return const Color(0xFF26A69A);
+    if (score <= 19) return const Color(0xFF35C96E);
+    if (score <= 38) return const Color(0xFFFFC107);
+    if (score <= 57) return const Color(0xFFFF9800);
+    if (score <= 76) return const Color(0xFFE53935);
+    return const Color(0xFF795548);
   }
 
   String formatDate(String value) {
-  final clean = value.trim();
+    final clean = value.trim();
 
-  if (clean.isEmpty) return "";
+    if (clean.isEmpty) return "";
 
-  final datePart = clean.split(" ").first;
+    final datePart = clean.split(" ").first;
 
-  return datePart.replaceAll("-", "/");
-}
+    return datePart.replaceAll("-", "/");
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -242,11 +237,7 @@ class ResultChartPainter extends CustomPainter {
     for (final value in yMarks) {
       final y = topPadding + chartHeight * (1 - value / 100);
 
-      canvas.drawLine(
-        Offset(0, y),
-        Offset(chartWidth, y),
-        gridPaint,
-      );
+      canvas.drawLine(Offset(0, y), Offset(chartWidth, y), gridPaint);
     }
 
     canvas.drawLine(
@@ -270,7 +261,7 @@ class ResultChartPainter extends CustomPainter {
 
     for (int i = 0; i < offsets.length - 1; i++) {
       final linePaint = Paint()
-        ..color = riskColor(points[i + 1].score)
+        ..color = const Color(0xFF35C96E)
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round;
 

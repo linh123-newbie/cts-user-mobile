@@ -52,19 +52,11 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
   PreferredSizeWidget buildAppBar() {
     return AppBar(
       backgroundColor: const Color(0xFFF6F8FC),
-      title: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Bài tập & Kiến thức",
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          Text(
-            "Luyện tập phục hồi và tìm hiểu về hội chứng ống cổ tay",
-            style: TextStyle(fontSize: 12),
-          ),
-        ],
+      title: Text(
+        "Bài tập & Kiến thức",
+        style: TextStyle(fontWeight: FontWeight.bold),
       ),
+      centerTitle: true,
     );
   }
 
@@ -208,7 +200,7 @@ class _ExercisePageState extends ConsumerState<ExercisePage> {
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              ExerciseDetailPage(video: video,),
+                              ExerciseDetailPage(video: video),
                         ),
                       );
                     },

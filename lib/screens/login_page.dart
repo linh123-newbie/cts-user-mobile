@@ -1,4 +1,4 @@
-import 'package:cts_frontend_user/screens/home_page.dart';
+import 'package:cts_frontend_user/screens/main_page.dart';
 import 'package:cts_frontend_user/services/google_auth_service.dart';
 import 'package:flutter/material.dart';
 
@@ -45,9 +45,11 @@ class _LoginPageState extends State<LoginPage> {
                       final result = await googleAuthService.loginWithGoogle();
                       debugPrint('Login success: $result');
                       if (!context.mounted) return;
-                      Navigator.pushReplacement(
+                      Navigator.pushAndRemoveUntil(
                         context,
-                        MaterialPageRoute(builder: (_) => const HomePage()),
+                        MaterialPageRoute(builder: (_) => const MainPage(initialIndex: 0,)),
+                      (route) => false,
+
                       );
                     } catch (e) {
                       debugPrint('Login error: $e');

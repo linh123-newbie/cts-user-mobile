@@ -1,54 +1,22 @@
+import 'package:cts_frontend_user/models/phalen_result.dart';
+import 'package:cts_frontend_user/riverpod/result_assessment_riverpod.dart';
 import 'package:cts_frontend_user/screens/main_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class SelfAssessmentPage extends StatefulWidget {
-  final int totalScore;
-  final String level;
-  final List<Map<String, dynamic>> physicalResults;
-  const SelfAssessmentPage({
-    super.key,
-    required this.totalScore,
-    required this.level,
-    required this.physicalResults,
-  });
+class SelfAssessmentPage extends ConsumerStatefulWidget {
+  final int selfAssessmentId;
+  const SelfAssessmentPage({super.key, required this.selfAssessmentId});
 
   @override
-  State<SelfAssessmentPage> createState() => _SelfAssessmentPageState();
+  ConsumerState<SelfAssessmentPage> createState() => _SelfAssessmentPageState();
 }
 
-class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
-  String getAdviceByTestName(String name) {
-    final lowerName = name.toLowerCase();
-
-    if (lowerName.contains("phalen")) {
-      return "Kết quả $name chưa ổn. Bạn nên hạn chế gập cổ tay lâu, nghỉ tay thường xuyên và theo dõi cảm giác tê hoặc châm chích.";
-    }
-
-    if (lowerName.contains("tinel")) {
-      return "Kết quả $name chưa ổn. Nên tránh tì đè mạnh vùng cổ tay, giữ cổ tay ở tư thế trung tính và theo dõi triệu chứng lan xuống các ngón tay.";
-    }
-
-    if (lowerName.contains("durkan")) {
-      return "Kết quả $name chưa ổn. Bạn nên giảm các hoạt động gây áp lực lên cổ tay, nghỉ ngơi hợp lý và cân nhắc tham khảo bác sĩ nếu triệu chứng kéo dài.";
-    }
-
-    return "Kết quả $name chưa ổn. Bạn nên theo dõi triệu chứng, nghỉ ngơi hợp lý và tham khảo ý kiến bác sĩ nếu tình trạng không cải thiện.";
-  }
-
-  String getRiskLevel(int totalScore) {
-    if (totalScore <= 34) {
-      return "Bình thường";
-    } else if (totalScore <= 54) {
-      return "Nhẹ";
-    } else if (totalScore <= 74) {
-      return "Trung bình";
-    } else {
-      return "Nặng";
-    }
-  }
-
+class _SelfAssessmentPageState extends ConsumerState<SelfAssessmentPage> {
   @override
   Widget build(BuildContext context) {
+    final resultAsync = ref.watch(fetchFinalResult(widget.selfAssessmentId));
+
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -69,27 +37,38 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            children: [
-              header(),
-              SizedBox(height: 10),
-              riskScale(),
-              SizedBox(height: 10),
-              riskAdviceCard(),
-              SizedBox(height: 10),
-              physicalTestResults(),
-            ],
-          ),
-        ),
+      body: resultAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+
+        error: (error, stackTrace) => Center(child: Text("Lỗi: $error")),
+
+        data: (result) {
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  header(result.totalScore),
+                  const SizedBox(height: 10),
+
+                  riskScale(result.totalScore),
+                  const SizedBox(height: 10),
+
+                  riskAdviceCard(result.level),
+                  const SizedBox(height: 10),
+
+                  physicalTestResults(result.physicalResults),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget physicalTestResults() {
-    if (widget.physicalResults.isEmpty) {
+  Widget physicalTestResults(List<PhalenResult> physicalResults) {
+    if (physicalResults.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -117,33 +96,37 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
 
           const SizedBox(height: 10),
 
-          ...widget.physicalResults.map((item) {
-            final String name = item["name"]?.toString() ?? "Nghiệm pháp";
-            final bool isPositive = item["isPositive"] == true;
-
-            return physicalTestItem(name: name, isPositive: isPositive);
-          }),
+          ...physicalResults.map(
+            (item) => physicalTestItem(
+              name: item.name,
+              result: item.result,
+              message: item.message,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget physicalTestItem({required String name, required bool isPositive}) {
+  Widget physicalTestItem({
+    required String name,
+    required String result,
+    required String message,
+  }) {
+    final bool isPositive = result.toLowerCase().contains("dương");
+
+    // Dương tính = có dấu hiệu bất thường
     final Color mainColor = isPositive
-        ? const Color(0xFF2EAD4A)
-        : const Color(0xFFE68A00);
+        ? const Color(0xFFE53935)
+        : const Color(0xFF22B45B);
 
     final Color backgroundColor = isPositive
-        ? const Color(0xFFEFFAF1)
-        : const Color(0xFFFFF6E8);
+        ? const Color(0xFFFFEEEE)
+        : const Color(0xFFEFFAF1);
 
     final IconData icon = isPositive
-        ? Icons.check_circle
-        : Icons.warning_amber_rounded;
-
-    final String message = isPositive
-        ? "Kết quả $name hiện tại ổn. Tiếp tục theo dõi và duy trì thói quen sinh hoạt tốt."
-        : getAdviceByTestName(name);
+        ? Icons.warning_amber_rounded
+        : Icons.check_circle;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -164,19 +147,13 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        name,
-                        style: TextStyle(
-                          color: mainColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ],
+                Text(
+                  "${name}: ${result}",
+                  style: TextStyle(
+                    color: mainColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
                 ),
 
                 const SizedBox(height: 6),
@@ -187,7 +164,6 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
                     color: mainColor,
                     fontSize: 12.5,
                     height: 1.35,
-                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -198,7 +174,7 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
     );
   }
 
-  Widget header() {
+  Widget header(int totalScore) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -209,7 +185,7 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
       child: Column(
         children: [
           Text(
-            widget.totalScore.toString(),
+            totalScore.toString(),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontWeight: FontWeight.bold,
@@ -226,9 +202,9 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
     );
   }
 
-  Widget riskScale() {
-    const double maxScore = 100;
-    final int score = widget.totalScore.clamp(0, maxScore.toInt());
+  Widget riskScale(int totalScore) {
+    const double maxScore = 95;
+    final int score = totalScore.clamp(0, maxScore.toInt());
 
     return Container(
       width: double.infinity,
@@ -245,7 +221,6 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const Text(
             "Mức độ nguy cơ",
@@ -265,16 +240,14 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
                     .toDouble();
               }
 
-              final double markerLeft = leftByScore(
-                score.toDouble(),
-                markerWidth,
-              );
+              final markerLeft = leftByScore(score.toDouble(), markerWidth);
 
               return SizedBox(
-                height: 72,
+                height: 78,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
+                    // Các mốc điểm
                     Positioned(
                       top: 7,
                       left: leftByScore(0, 28),
@@ -282,50 +255,66 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
                       child: const Text(
                         "0",
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
-                      ),
-                    ),
-                    Positioned(
-                      top: 7,
-                      left: leftByScore(35, 35),
-                      width: 35,
-                      child: const Text(
-                        "35",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
-                      ),
-                    ),
-                    Positioned(
-                      top: 7,
-                      left: leftByScore(55, 35),
-                      width: 35,
-                      child: const Text(
-                        "55",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
-                      ),
-                    ),
-                    Positioned(
-                      top: 7,
-                      left: leftByScore(75, 35),
-                      width: 35,
-                      child: const Text(
-                        "75",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
-                      ),
-                    ),
-                    Positioned(
-                      top: 7,
-                      left: leftByScore(100, 35),
-                      width: 35,
-                      child: const Text(
-                        "100",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
+                        style: TextStyle(fontSize: 10, color: Colors.grey),
                       ),
                     ),
 
+                    Positioned(
+                      top: 7,
+                      left: leftByScore(19, 30),
+                      width: 30,
+                      child: const Text(
+                        "19",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 10, color: Colors.grey),
+                      ),
+                    ),
+
+                    Positioned(
+                      top: 7,
+                      left: leftByScore(38, 30),
+                      width: 30,
+                      child: const Text(
+                        "38",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 10, color: Colors.grey),
+                      ),
+                    ),
+
+                    Positioned(
+                      top: 7,
+                      left: leftByScore(57, 30),
+                      width: 30,
+                      child: const Text(
+                        "57",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 10, color: Colors.grey),
+                      ),
+                    ),
+
+                    Positioned(
+                      top: 7,
+                      left: leftByScore(76, 30),
+                      width: 30,
+                      child: const Text(
+                        "76",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 10, color: Colors.grey),
+                      ),
+                    ),
+
+                    Positioned(
+                      top: 7,
+                      left: leftByScore(95, 30),
+                      width: 30,
+                      child: const Text(
+                        "95",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 10, color: Colors.grey),
+                      ),
+                    ),
+
+                    // Thanh mức độ
                     Positioned(
                       top: 28,
                       left: 0,
@@ -338,17 +327,39 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
                             gradient: LinearGradient(
                               colors: [
                                 Color(0xFF65D76E),
+                                Color(0xFF65D76E),
+
                                 Color(0xFFFFD447),
+                                Color(0xFFFFD447),
+
                                 Color(0xFFFF9A3D),
+                                Color(0xFFFF9A3D),
+
                                 Color(0xFFFF5A5A),
+                                Color(0xFFFF5A5A),
+
+                                Color(0xFFB71C1C),
+                                Color(0xFFB71C1C),
                               ],
-                              stops: [0.35, 0.55, 0.75, 1],
+                              stops: [
+                                0.0,
+                                0.2,
+                                0.2,
+                                0.4,
+                                0.4,
+                                0.6,
+                                0.6,
+                                0.8,
+                                0.8,
+                                1.0,
+                              ],
                             ),
                           ),
                         ),
                       ),
                     ),
 
+                    // Điểm hiện tại
                     Positioned(
                       top: 3,
                       left: markerLeft,
@@ -373,7 +384,9 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
                               ),
                             ),
                           ),
+
                           const SizedBox(height: 2),
+
                           Container(
                             width: 14,
                             height: 14,
@@ -387,44 +400,59 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
                       ),
                     ),
 
+                    // Tên mức độ
                     Positioned(
-                      top: 40,
-                      left: leftByScore(17, 80),
-                      width: 80,
+                      top: 42,
+                      left: leftByScore(9.5, 68),
+                      width: 68,
                       child: const Text(
                         "Bình thường",
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
+                        style: TextStyle(fontSize: 9.5, color: Colors.grey),
                       ),
                     ),
+
                     Positioned(
-                      top: 40,
-                      left: leftByScore(44, 50),
-                      width: 50,
+                      top: 42,
+                      left: leftByScore(28.5, 45),
+                      width: 45,
                       child: const Text(
                         "Nhẹ",
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
+                        style: TextStyle(fontSize: 9.5, color: Colors.grey),
                       ),
                     ),
+
                     Positioned(
-                      top: 40,
-                      left: leftByScore(64, 80),
-                      width: 80,
+                      top: 42,
+                      left: leftByScore(47.5, 72),
+                      width: 72,
                       child: const Text(
                         "Trung bình",
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
+                        style: TextStyle(fontSize: 9.5, color: Colors.grey),
                       ),
                     ),
+
                     Positioned(
-                      top: 40,
-                      left: leftByScore(87, 50),
-                      width: 50,
+                      top: 42,
+                      left: leftByScore(66.5, 45),
+                      width: 45,
                       child: const Text(
                         "Nặng",
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
+                        style: TextStyle(fontSize: 9.5, color: Colors.grey),
+                      ),
+                    ),
+
+                    Positioned(
+                      top: 42,
+                      left: leftByScore(85.5, 60),
+                      width: 60,
+                      child: const Text(
+                        "Rất nặng",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 9.5, color: Colors.grey),
                       ),
                     ),
                   ],
@@ -432,16 +460,12 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
               );
             },
           ),
-
-          const SizedBox(height: 8),
         ],
       ),
     );
   }
 
-  Widget riskAdviceCard() {
-    final String level = getRiskLevel(widget.totalScore);
-
+  Widget riskAdviceCard(String level) {
     late final Color mainColor;
     late final Color backgroundColor;
     late final Color borderColor;
@@ -469,13 +493,20 @@ class _SelfAssessmentPageState extends State<SelfAssessmentPage> {
       title = "Nguy cơ trung bình";
       message =
           "Bạn có nguy cơ trung bình. Nên theo dõi chặt chẽ và tham khảo ý kiến bác sĩ chuyên khoa.";
-    } else {
+    } else if (level == "Nặng") {
       mainColor = const Color(0xFFE53935);
       backgroundColor = const Color(0xFFFFEEEE);
       borderColor = const Color(0xFFFF9A9A);
       title = "Nguy cơ nặng";
       message =
-          "Bạn có nguy cơ nặng. Nên sắp xếp thăm khám bác sĩ chuyên khoa sớm để được tư vấn và xử lý kịp thời.";
+          "Bạn có nguy cơ nặng. Nên sắp xếp thăm khám bác sĩ chuyên khoa sớm.";
+    } else {
+      mainColor = const Color(0xFFB71C1C);
+      backgroundColor = const Color(0xFFFFE5E5);
+      borderColor = const Color(0xFFEF9A9A);
+      title = "Nguy cơ rất nặng";
+      message =
+          "Kết quả ở mức nguy cơ rất nặng. Bạn nên thăm khám bác sĩ chuyên khoa sớm.";
     }
 
     return Container(

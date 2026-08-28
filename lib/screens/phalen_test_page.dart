@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'package:cts_frontend_user/models/phalen.dart';
 import 'package:cts_frontend_user/riverpod/question_riverpod.dart';
+import 'package:cts_frontend_user/riverpod/result_assessment_riverpod.dart';
 import 'package:cts_frontend_user/riverpod/self_assessment_riverpod.dart';
 import 'package:cts_frontend_user/screens/self_assessment_page.dart';
 import 'package:cts_frontend_user/services/self_assessment_service.dart';
+import 'package:cts_frontend_user/services/session_service.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,9 +33,24 @@ class _PhalenTestPageState extends ConsumerState<PhalenTestPage> {
     super.dispose();
   }
 
-  Future<void> submitSelfAssessment() async {
-    final userId = 1;
+  final sessionService = SessionService();
+  int? userId;
 
+  @override
+  void initState() {
+    super.initState();
+    getUserId();
+  }
+
+  Future<void> getUserId() async {
+    final user = await sessionService.getUser();
+    if (user == null) return null;
+    setState(() {
+      userId = user["id"];
+    });
+  }
+
+  Future<void> submitSelfAssessment() async {
     ref.read(selfAssessmentProvider.notifier).savePhysicalDetails(testResults);
 
     final draft = ref.read(selfAssessmentProvider);
@@ -44,51 +61,37 @@ class _PhalenTestPageState extends ConsumerState<PhalenTestPage> {
     try {
       final response = await ref
           .read(selfAssessmentServiceProvider)
-          .createSelfAssessment(userId: userId, selfAssessment: draft);
+          .createSelfAssessment(userId: userId!, selfAssessment: draft);
 
-      debugPrint("Response backend:");
-      debugPrint(response.toString());
+      final idRaw = response["selfAssessmentId"];
+      final selfAssessmentId = (idRaw as num).toInt();
 
-      ref.read(selfAssessmentProvider.notifier).reset();
+      ref.invalidate(fetchResultAssessment(userId!));
+      ref.invalidate(fetchResultAssessments(userId!));
+      ref.invalidate(fetchLatestAssessment(userId!));
+      ref.invalidate(fetchAssessments(userId!));
 
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "Điểm: ${response["totalScore"]} - ${response["level"]}",
-          ),
-          backgroundColor: const Color(0xFF068A97),
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-        ),
-      );
 
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (_) => SelfAssessmentPage(
-            totalScore: (response["totalScore"] as num).toInt(),
-            level: response["level"].toString(),
-             physicalResults: (response["physicalResults"] as List? ?? [])
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList(),
-    ),
-          ),
-        
+          builder: (_) =>
+              SelfAssessmentPage(selfAssessmentId: selfAssessmentId),
+        ),
         (route) => false,
       );
-    } catch (e) {
+      // reset sau
+      ref.read(selfAssessmentProvider.notifier).reset();
+    } catch (e, stackTrace) {
+      debugPrint("SUBMIT ERROR: $e");
+      debugPrint(stackTrace.toString());
+
       if (!mounted) return;
 
-      // ScaffoldMessenger.of(context).showSnackBar(
-      //   SnackBar(
-      //     content: Text("Lưu đánh giá thất bại: $e"),
-      //     backgroundColor: Colors.red,
-      //     behavior: SnackBarBehavior.floating,
-      //     duration: const Duration(seconds: 2),
-      //   ),
-      // );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Lỗi: $e"), backgroundColor: Colors.red),
+      );
     }
   }
 

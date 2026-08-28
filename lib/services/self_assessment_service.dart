@@ -1,5 +1,5 @@
 import 'dart:convert';
-
+import 'package:flutter/foundation.dart';
 import 'package:cts_frontend_user/models/self_assessment.dart';
 import 'package:cts_frontend_user/services/get_api.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +11,7 @@ class SelfAssessmentService {
     required SelfAssessment selfAssessment,
   }) async {
     final uri = Uri.parse(
-      getAPI("SelfAssessment/create"),
+      getAPI("SelfAssessment/create_self_assessment"),
     ).replace(queryParameters: {"userId": userId.toString()});
 
     final response = await http.post(
@@ -20,6 +20,9 @@ class SelfAssessmentService {
       body: jsonEncode(selfAssessment.toJson()),
     );
     final decodedBody = utf8.decode(response.bodyBytes);
+
+    debugPrint("STATUS: ${response.statusCode}");
+    debugPrint("BODY: ${utf8.decode(response.bodyBytes)}");
 
     if (response.statusCode == 200) {
       return Map<String, dynamic>.from(jsonDecode(decodedBody));

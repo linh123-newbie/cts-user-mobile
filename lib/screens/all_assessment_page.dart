@@ -1,6 +1,7 @@
 import 'package:cts_frontend_user/models/latest_assessment.dart';
 import 'package:cts_frontend_user/riverpod/result_assessment_riverpod.dart';
 import 'package:cts_frontend_user/screens/detail_assessment_page.dart';
+import 'package:cts_frontend_user/services/session_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,9 +13,34 @@ class AllAssessmentPage extends ConsumerStatefulWidget {
 }
 
 class _AllAssessmentPageState extends ConsumerState<AllAssessmentPage> {
+  final sessionService = SessionService();
+  int? userId;
+
+  @override
+  void initState() {
+    super.initState();
+    getUserId();
+  }
+
+  Future<void> getUserId() async {
+    final user = await sessionService.getUser();
+    if (user == null) return null;
+    setState(() {
+      userId = user["id"];
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final assessmentAsync = ref.watch(fetchTimeAssessments(1));
+
+    if (userId == null) {
+      return const Scaffold(
+        backgroundColor: Color(0xFFF6F8FC),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final assessmentAsync = ref.watch(fetchTimeAssessments(userId!));
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F8FC),

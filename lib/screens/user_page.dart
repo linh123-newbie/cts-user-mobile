@@ -1,5 +1,4 @@
 import 'package:cts_frontend_user/screens/all_assessment_page.dart';
-import 'package:cts_frontend_user/screens/appointment_page.dart';
 import 'package:cts_frontend_user/screens/login_page.dart';
 import 'package:cts_frontend_user/screens/personal_info_page.dart';
 import 'package:cts_frontend_user/services/google_auth_service.dart';
@@ -13,11 +12,6 @@ class UserPage extends StatefulWidget {
 }
 
 class _UserPageState extends State<UserPage> {
-  Map<String, dynamic> info = {
-    "name": "Linh Nguyễn",
-    "address": "Tổ 16, ấp Tân Thuận, xã Tân Quới, tỉnh Vĩnh Long",
-  };
-
   final googleAuthService = GoogleAuthService();
   @override
   Widget build(BuildContext context) {
@@ -77,21 +71,21 @@ class _UserPageState extends State<UserPage> {
     );
   }
 
-  Widget header() {
-    return frame(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            info["name"],
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-          ),
-          SizedBox(height: 2),
-          Text(info["address"], style: TextStyle(fontSize: 13)),
-        ],
-      ),
-    );
-  }
+  // Widget header() {
+  //   return frame(
+  //     Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         Text(
+  //           info["name"],
+  //           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+  //         ),
+  //         SizedBox(height: 2),
+  //         Text(info["address"], style: TextStyle(fontSize: 13)),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget infoSetting() {
     return Column(
@@ -187,7 +181,7 @@ class _UserPageState extends State<UserPage> {
                         ),
                         SizedBox(width: 6),
                         Text(
-                          "Kết quả đánh giá",
+                          "Kết quả tự đánh giá",
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
@@ -205,44 +199,44 @@ class _UserPageState extends State<UserPage> {
                 height: 1,
                 decoration: BoxDecoration(color: Colors.grey.shade100),
               ),
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => AppointmentPage()),
-                  );
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: const Color(0xFFDDF1F3),
-                          ),
-                          child: Icon(
-                            Icons.calendar_month_outlined,
-                            color: const Color(0xFF068A97),
-                            size: 20,
-                          ),
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          "Đặt lịch khám",
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Icon(Icons.chevron_right, size: 20),
-                  ],
-                ),
-              ),
+              // InkWell(
+              //   onTap: () {
+              //     Navigator.push(
+              //       context,
+              //       MaterialPageRoute(builder: (context) => AppointmentPage()),
+              //     );
+              //   },
+              //   child: Row(
+              //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //     children: [
+              //       Row(
+              //         children: [
+              //           Container(
+              //             padding: EdgeInsets.all(4),
+              //             decoration: BoxDecoration(
+              //               shape: BoxShape.circle,
+              //               color: const Color(0xFFDDF1F3),
+              //             ),
+              //             child: Icon(
+              //               Icons.calendar_month_outlined,
+              //               color: const Color(0xFF068A97),
+              //               size: 20,
+              //             ),
+              //           ),
+              //           SizedBox(width: 6),
+              //           Text(
+              //             "Đặt lịch khám",
+              //             style: TextStyle(
+              //               fontWeight: FontWeight.bold,
+              //               fontSize: 13,
+              //             ),
+              //           ),
+              //         ],
+              //       ),
+              //       Icon(Icons.chevron_right, size: 20),
+              //     ],
+              //   ),
+              // ),
             ],
           ),
         ),
